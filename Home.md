@@ -30,7 +30,7 @@ To install awp-odc-os, perform the following steps:
    ```
    unzip awp-odc-os-v1.0.zip
    ```
-   (```run/``` and ```input/``` see [Running awp-odc-os section](#Running awp-odc-os))
+   (```run/``` and ```input/``` see [Running awp-odc-os section](#Running-awp-odc-os))
 
 3. Compile code
    ```
@@ -54,35 +54,35 @@ To install awp-odc-os, perform the following steps:
 
 ## Running awp-odc-os
 
-    1. Sample file access
-        http://hpgeoc.sdsc.edu/downloads/awp-odc-os-v1.0-example.tar.gz
+1. Sample file access: http://hpgeoc.sdsc.edu/downloads/awp-odc-os-v1.0-example.tar.gz
 
-    2. Copy the zip file into awp-odc-os home directory and unpack. Two folders
-    /run and /input will be extracted into the home directory.
+2. Copy the zip file into awp-odc-os home directory and unpack. Two folders ```run/``` and ```input/``` will be extracted into the home directory.
+   ```
+   cd awp-odc-os-v1.0
+   tar -zxvf ./awp-odc-os-v1.0-examples.tar.gz
+   ```
 
-        $ cd awp-odc-os-v1.0
-        $ tar -zxvf ./awp-odc-os-v1.0-examples.tar.gz
+3. Run the environment setting script. This script will prepare required folders and link executable and input files into ```run/``` folder.
 
-    3. Run the environment setting script. This script will prepare required folders
-    and link executable and input files into /run folder.
+   ```
+   cd run
+   ```
+   (depends on the system, e.g. on Blue Waters)
+   ```
+   ./env.sh
+   ```
+   this script creates following folders:
+     * ```input/```
+     * ```input_rst/```
+     * ```output_ckp/``` - run statistics and checkpoints if enabled
+     * ```output_sfc/```  - output folder striping might be needed for lustre system
 
-        $ cd run
-        (depends on the system, e.g. on Blue Waters)
-        $ ./env.sh
-
-        this script creates following folders:
-        input/
-        input_rst/
-        output_ckp/  - run statistics and checkpoints if enabled
-        output_sfc/  - output folder
-        striping might be needed for lustre system
-
-    4. Submit pbs job from /run directory. Like the run script, the job submission
-    process is platform dependent. On Blue Waters, for instance, the
-    run.bluewaters.pbs script can be found in /run and submitted via
-
-        modify your pbs script (account, email address)
-        $ qsub run.bluewaters.pbs
+4. Submit pbs job from ```run/``` directory.
+   Like the run script, the job submission process is platform dependent.
+   On Blue Waters, for instance, the ```run.bluewaters.pbs``` script can be found in ```run/``` and submitted via (modify your pbs script - account, email address):
+   ```
+   qsub run.bluewaters.pbs
+   ```
 
 ===============
 Important Notes
