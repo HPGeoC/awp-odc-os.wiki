@@ -1,7 +1,4 @@
-===============
-AWP-ODC-OS-V1.0
-===============
-
+# awp-odc-os
 The Anelastic Wave Propagation software (awp-odc-os) simulates wave propagation
 in a 3D viscoelastic or elastic solid. Wave propagation use a variant of the staggered
 grid finite difference scheme to approximately solve the 3D elastodynamic
@@ -11,54 +8,51 @@ equations for velocity and stress. The GPU version offers the absorbing boundary
 awp-odc-os is implemented in C and CUDA.  The Message Passing Interface
 supports parallel computation (MPI-2) and parallel I/O (MPI-IO).
 
-=====================
-Distribution Contents
-=====================
+## Distribution Contents
+* [src/](src) source code and platform dependent makefiles
+* [doc/](doc) offline access of the wiki (if cloned recursively)
+* [wiki, user documentation](https://github.com/HPGeoC/awp-odc-os/wiki)
 
-src/    source code and platform dependent makefiles
-doc/    authors, license and readme documents
-
-===================
-System Requirements
-===================
-
+## System Requirements
 * C compiler
 * CUDA compiler
 * MPI library
 
-============
-Installation
-============
+## License
+awp-odc-os is licensed under [BSD-2](LICENSE)
 
+
+## Installation
 To install awp-odc-os, perform the following steps:
 
-    1. Code access
-        https://github.com/hpgeoc/awp-odc-os-v1.0
+1. Code access: https://github.com/hpgeoc/awp-odc-os
+2. Prepare a directory for the setup and unpack awp-odc-os-v1.0.zip
+   ```
+   unzip awp-odc-os-v1.0.zip
+   ```
+   (```run/``` and ```input/``` see [Running awp-odc-os section](#Running awp-odc-os))
 
-    2. Prepare a directory for the setup and unpack awp-odc-os-v1.0.zip
-        $ unzip awp-odc-os-v1.0.zip
-        (only two folders /src and /docs inside this zip file)
-        (/run and /input see "Running awp-odc-os" section)
+3. Compile code
+   ```
+   cd awp-odc-os-v1.0
+   cd src
+   ```
+   (depends on the system, example below is based on Cray XK7 on Blue Waters at NCSA)
+   (https://bluewaters.ncsa.illinois.edu/user-guide;jsessionid=81E1CB5435736EFBDAF5A71EC6F84DF4)
+   ```
+   module swap PrgEnv-cray PrgEnv-gnu
+   module load cudatoolkit
+   module unload darshan
+   make clean -f Makefile.[MACHINE].[COMPILER]
+   make -f makefile.[MACHINE].[COMPILER]
+   ```
+   (```[MACHINE]``` represents machine name, e.g. ```titan```, ```bluewaters```)
+   (```[COMPILER]``` represents compiler name, e.g. ```gnu```, ```pgi```, ```cray```)
 
-    3. Compile code
-        $ cd awp-odc-os-v1.0
-        $ cd src
-        (depends on the system, example below is based on Cray XK7 on Blue Waters at NCSA)
-        (https://bluewaters.ncsa.illinois.edu/user-guide;jsessionid=81E1CB5435736EFBDAF5A71EC6F84DF4)
-        $ module swap PrgEnv-cray PrgEnv-gnu
-        $ module load cudatoolkit
-        $ module unload darshan
-        $ make clean -f Makefile.[MACHINE].[COMPILER]
-        $ make -f makefile.[MACHINE].[COMPILER]
-        ([MACHINE] represents machine name, e.g. titan, bluewaters)
-        ([COMPILER] represents compiler name, e.g. gnu, pgi, cray)
+4. Executable
+   pmcl3d located in ```src/```
 
-    4. Executable
-        pmcl3d located in src/
-
-==================
-Running awp-odc-os
-==================
+## Running awp-odc-os
 
     1. Sample file access
         http://hpgeoc.sdsc.edu/downloads/awp-odc-os-v1.0-example.tar.gz
