@@ -10,8 +10,7 @@ supports parallel computation (MPI-2) and parallel I/O (MPI-IO).
 
 ## Distribution Contents
 * [src/](../../tree/master/src) source code and platform dependent makefiles
-* [doc/](../../tree/master/doc) offline access of the wiki (if cloned recursively)
-* [wiki, user documentation](https://github.com/HPGeoC/awp-odc-os/wiki)
+* [doc/](../../tree/master/doc) offline access of this wiki (if cloned recursively)
 
 ## System Requirements
 * C compiler
