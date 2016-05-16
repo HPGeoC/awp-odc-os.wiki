@@ -9,8 +9,8 @@ awp-odc-os is implemented in C and CUDA.  The Message Passing Interface
 supports parallel computation (MPI-2) and parallel I/O (MPI-IO).
 
 ## Distribution Contents
-* [src/](src) source code and platform dependent makefiles
-* [doc/](doc) offline access of the wiki (if cloned recursively)
+* [src/](../../tree/master/src) source code and platform dependent makefiles
+* [doc/](../../tree/master/doc) offline access of the wiki (if cloned recursively)
 * [wiki, user documentation](https://github.com/HPGeoC/awp-odc-os/wiki)
 
 ## System Requirements
@@ -19,16 +19,16 @@ supports parallel computation (MPI-2) and parallel I/O (MPI-IO).
 * MPI library
 
 ## License
-awp-odc-os is licensed under [BSD-2](LICENSE)
+awp-odc-os is licensed under [BSD-2](../../tree/master/LICENSE)
 
 
 ## Installation
 To install awp-odc-os, perform the following steps:
 
 1. Code access: https://github.com/hpgeoc/awp-odc-os
-2. Prepare a directory for the setup and unpack awp-odc-os-v1.0.zip
+2. Prepare a directory for the setup and unpack awp-odc-os-master.zip
    ```
-   unzip awp-odc-os-v1.0.zip
+   unzip awp-odc-os-master.zip
    ```
    (```run/``` and ```input/``` see [Running awp-odc-os section](#Running-awp-odc-os))
 
@@ -84,114 +84,127 @@ To install awp-odc-os, perform the following steps:
    qsub run.bluewaters.pbs
    ```
 
-===============
-Important Notes
-===============
+## Important Notes
 
-    1. Parameter settings reference info in src/command.c
+1. Parameter settings reference info in src/command.c
 
-    2. Key model parameters in the run script:
-        -X -Y -Z     grid points in each direction (or NX, NY, NZ)
-        -x -y        GPUs used in x/y direction each, total x*y GPUs used or NPX, NPY, NPZ(=1)
-        --TMAX       total propagation time to run in seconds
-        --DT         time step in seconds (total time steps are TMAX/DT)
-        --DH         discretization in space (spatial step for x, y, z (meters))
-        --NVAR       number of variables in a grid point
-        --NVE        visco or elastic scheme (1=visco, 0=elastic)
-        --NSRC       number of source nodes on fault
-        --NST        number of time steps in rupture functions
-        --IFAULT     mode selection and fault or initial stress setting (0-2)
-        --MEDIASTART initial media restart option(0=homogeneous)
+2. Key model parameters of the executable (```pmcl3d```):
 
-    3. Key I/O parameters in the run script:
-        --READ_STEP       CPU reads # step sources from file system
-        --READ_STEP_GPU   CPU reads larger chunks and sends to GPU at every READ_STEP_GPU
-*                         (when IFAULT=2, READ_STEP must be divisible by READ_STEP_GPU)
-        --WRITE_STEP      # timesteps to write the buffer to the files
-        --NTISKP          # timesteps to skip to copy velocities from GPU to CPU
-        --NSKPX           # points to skip in recording points in X
-        --NSKPY           # points to skip in recording points in Y
+   | parameter(s)     | result                                                                        |
+   |------------------|:------------------------------------------------------------------------------|
+   |```-X -Y -Z```    | grid points in each direction (or NX, NY, NZ)                                 |
+   |```-x -y```       | GPUs used in x/y direction each, total x*y GPUs used or NPX, NPY, NPZ(=1)     |
+   |```--TMAX```      | total propagation time to run in seconds                                      |
+   |```--DT```        | time step in seconds (total time steps are TMAX/DT)                           |
+   |```--DH```        | discretization in space (spatial step for x, y, z (meters))                   |
+   |```--NVAR```      | number of variables in a grid point                                           |
+   |```--NVE```       | visco or elastic scheme (1=visco, 0=elastic)                                  |
+   |```--NSRC```      | number of source nodes on fault                                               |
+   |```--NST```       | number of time steps in rupture functions                                     |
+   |```--IFAULT```    | mode selection and fault or initial stress setting (0-2)                      |
+   |```--MEDIASTART```| initial media restart option(0=homogeneous)                                   |
 
-    4. Other model parameters
-        --ND ABC thickness (grid-points), Cerjan >= 20
-        --NPC Cerjan(0), or PML(1), current version only implemented for Cerjan (NPC=0)
-            (npx*npy*npz)/IOST < the total number of OSTs in a file system
-            (IOST definition see section Lustre file system specifics)
-        --SoCalQ, parameter set for California Vp-Vs Q relationship (SoCalQ=1), default SoCalQ=0
+3. Key I/O parameters of the executable (```pmcl3d```):
 
-    5. Modify BLOCK_Z_SIZE in /src/pmcl3d_cons.h manually
-        parameter BLOCK_Z_SIZE must be powers of 2 (32, 64 ...) and can be divided by NZ
-        BLCOK_SIZE_Z is preferred to be as big as possible for better performance
-        Default blcok_size_z in this awp-odc-os-v1.0 code is 256.
+   | parameter(s)     | result                                                                           |
+   |---------------------|:------------------------------------------------------------------------------|
+   |```--READ_STEP```    | CPU reads # step sources from file system                                     |
+   |```--READ_STEP_GPU```| CPU reads larger chunks and sends to GPU at every READ_STEP_GPU (when IFAULT=2, READ_STEP must be divisible by READ_STEP_GPU) |
+   |```--WRITE_STEP```   | # timesteps to write the buffer to the files                                  |
+   |```--NTISKP```       | # timesteps to skip to copy velocities from GPU to CPU                        |
+   |```--NSKPX```        | # points to skip in recording points in X                                     |
+   |```--NSKPY```        | # points to skip in recording points in Y                                     |
 
-    6. Example Inputs (http://hpgeoc.sdsc.edu/downloads/awp-odc-os-v1.0-example.tar.gz)
-        source  - moment source inputs (6 variables each time step)
-                  101 steps source input file (binary)
-        |   1st source   |      1st timestep      |      2nd timestep      | ...
-        | location (int) |      value (float)     |      value (float)     | ...
-        |     x, y, z    | xx, yy, zz, xy, xz, yz | xx, yy, zz, xy, xz, yz | ...
-        |     101th timestep     |   2nd source   |      1st timestep      | ...
-        |      value (float)     | location (int) |      value (float)     | ...
-        | xx, yy, zz, xy, xz, yz |     x, y, z    | xx, yy, zz, xy, xz, yz | ...
+4. Other model parameters
 
-        mesh    - mesh file for 320x320x2048 size (binary)
-        |  (x, y, z)  |  (x, y, z)  | ... |  (x, y, z)  |  (x, y, z)  | ...
-        |  (1, 1, 1)  |  (2, 1, 1)  | ... |  (1, 2, 1)  |  (2, 2, 1)  | ...
-        | vp, vs, den | vp, vs, den | ... | vp, vs, den | vp, vs, den | ...
+   | parameter(s)     | result                                                                        |
+   |------------------|:------------------------------------------------------------------------------|
+   |```--ND```        | ABC thickness (grid-points), Cerjan >= 20                                     |
+   |```--NPC```       | Cerjan(```0```), or PML(```1```), current version only implemented for Cerjan (NPC=```0```) ```(npx*npy*npz)/IOST < the total number of OSTs in a file system``` (IOST definition see section Lustre file system specifics) |
+   |```--SoCalQ```    | parameter set for California Vp-Vs Q relationship (SoCalQ=```1```), default SoCalQ=```0``` |
 
-    7. Lustre Striping
-        For large scale run using more than tens of GPUs on lustre file system, striping is needed.
-        Visit system user guide for more info about striping general information
-        for 320x320x2048, 2x2, NTISKP=20, write_step=100, nskpx=2, nskpy=2
-        each core holds data size (160/2)*(160/2)*1*4_bytes*100_write_steps=2.44MB
+5. Modify ```BLOCK_Z_SIZE``` in [src/pmcl3d_cons.h](../../tree/master/src/pmcl3d_cons.h) manually parameter ```BLOCK_Z_SIZE``` must be powers of 2 (32, 64 ...) and can be divided by ```NZ BLCOK_SIZE_Z``` is preferred to be as big as possible for better performance.
+   Default ```BLOCK_Z_SIZE``` in this version of awp-odc-os is 256.
 
-            $lfs setstripe -s 3m -c -1 -i -1 output_sfc
+6. Example Inputs (http://hpgeoc.sdsc.edu/downloads/awp-odc-os-v1.0-example.tar.gz)
+   * ```source```: moment source inputs (6 variables each time step)
+                   101 steps source input file (binary)
+     ```
+     |   1st source   |      1st timestep      |      2nd timestep      | ...
+     | location (int) |      value (float)     |      value (float)     | ...
+     |     x, y, z    | xx, yy, zz, xy, xz, yz | xx, yy, zz, xy, xz, yz | ...
+     |     101th timestep     |   2nd source   |      1st timestep      | ...
+     |      value (float)     | location (int) |      value (float)     | ...
+     | xx, yy, zz, xy, xz, yz |     x, y, z    | xx, yy, zz, xy, xz, yz | ...
+     ```
 
-        mesh read uses mpi-io, each core data size  160*160*2048*3_variables*4=600MB
-        first setup striping for a new file named 'mesh'
+   * ```mesh```: mesh file for 320x320x2048 size (binary)
+     ```
+     |  (x, y, z)  |  (x, y, z)  | ... |  (x, y, z)  |  (x, y, z)  | ...
+     |  (1, 1, 1)  |  (2, 1, 1)  | ... |  (1, 2, 1)  |  (2, 2, 1)  | ...
+     | vp, vs, den | vp, vs, den | ... | vp, vs, den | vp, vs, den | ...
+     ```
 
-            $lfs setstrspe -s 600m -c 4 -i -1 mesh
+7. Lustre Striping
 
-        stripe_count best equal nr of GPUs to be used, max. 160 (or -c -1)
-        then copy over mesh file to check striping setting,
+   For large scale run using more than tens of GPUs on lustre file system, striping is needed.
+   Visit system user guide for more info about striping general information
+   for 320x320x2048, 2x2, ```NTISKP```=20, ```write_step```=100, ```nskpx```=2, ```nskpy```=2
+   each core holds data size ```(160/2)*(160/2)*1*4_bytes*100_write_steps=2.44MB```
+   ```
+   lfs setstripe -s 3m -c -1 -i -1 output_sfc
+   ```
+   mesh read uses mpi-io, each core data size ```160*160*2048*3_variables*4=600MB```
+   first setup striping for a new file named ```mesh```
+   ```
+   lfs setstrspe -s 600m -c 4 -i -1 mesh
+   ```
+   stripe_count best equal nr of GPUs to be used, max. 160 (or ```-c -1```)
+   then copy over mesh file to check striping setting,
+   ```
+   lfs getstripe mesh
+   ```
 
-            $lfs getstripe mesh
+8. Result checking
 
-    8. Result checking
-        Results are generated in output_sfc/
-        check output_ckp/ckp if the results have nan, make sure to meet stability criteria.
-        in output_ckp/ckp first line:
-        STABILITY CRITERIA .5 > CMAX*DT/DX: (YOUR MODEL VALUE CAN NOT >= .5)
-        in ckp file, 4th line value is DH (DISCRETIZATION IN SPACE)
-        5th line value is DT (DISCRETIZATION IN TIME)
-        7th line value is CMAX (HIGHEST P-VELOCITY ENCOUNTERED)
+   Results are generated in ```output_sfc/```.
+   Check ```output_ckp/ckp``` if the results have nan, make sure to meet stability criteria.
+   in ```output_ckp/ckp``` first line:
+   ```
+   STABILITY CRITERIA .5 > CMAX*DT/DX: (YOUR MODEL VALUE CAN NOT >= .5)
+   ```
+   in ckp file, 4th line value is ```DH``` (```DISCRETIZATION IN SPACE```)
+   5th line value is ```DT``` (```DISCRETIZATION IN TIME```)
+   7th line value is ```CMAX``` (```HIGHEST P-VELOCITY ENCOUNTERED```)
 
-        example outputs in ckp are:
-        STABILITY CRITERIA .5 > CMAX*DT/DX:     0.489063
-        # OF X,Y,Z NODES PER PROC:      64, 64, 64
-        # OF TIME STEPS:        2001
-        DISCRETIZATION IN SPACE:        10.000000
-        DISCRETIZATION IN TIME: 0.002500
-        PML REFLECTION COEFFICIENT:     0.920000
-        HIGHEST P-VELOCITY ENCOUNTERED: 1956.252441
-        LOWEST P-VELOCITY ENCOUNTERED:  1213.844971
-        HIGHEST S-VELOCITY ENCOUNTERED: 1206.831787
-        LOWEST S-VELOCITY ENCOUNTERED:  307.113190
-        HIGHEST DENSITY ENCOUNTERED:    1800.000000
-        LOWEST  DENSITY ENCOUNTERED:    1700.000000
-        SKIP OF SEISMOGRAMS IN TIME (LOOP COUNTER):     20
-        ABC CONDITION, PML=1 OR CERJAN=0:       0
-        FD SCHEME, VISCO=1 OR ELASTIC=0:        1
-        Q, FAC,Q0,EX,FP:  1.000000, 150.000000, 0.600000, 0.500000
-        20 :   -4.765808e-11   4.182098e-11   2.644118e-11
-        40 :    9.461845e-07  -3.580994e-06   1.263729e-05
-        60 :    1.063490e-05  -4.698996e-04   1.164289e-03
-        80 :   -2.310131e-03  -2.625566e-03   5.300559e-03
-       100 :   -9.565352e-03  -1.003452e-02   1.873909e-02
-       120 :   -3.383595e-02  -3.024311e-02   5.216454e-02
-       140 :   -9.331797e-02  -7.074796e-02   1.110601e-01
-       160 :   -1.989845e-01  -4.708065e-02   7.033654e-03
-       180 :    3.427376e-02  -6.913421e-03   8.890347e-03
+   example outputs in ckp are:
+   ```
+   STABILITY CRITERIA .5 > CMAX*DT/DX:     0.489063
+   # OF X,Y,Z NODES PER PROC:      64, 64, 64
+   # OF TIME STEPS:        2001
+   DISCRETIZATION IN SPACE:        10.000000
+   DISCRETIZATION IN TIME: 0.002500
+   PML REFLECTION COEFFICIENT:     0.920000
+   HIGHEST P-VELOCITY ENCOUNTERED: 1956.252441
+   LOWEST P-VELOCITY ENCOUNTERED:  1213.844971
+   HIGHEST S-VELOCITY ENCOUNTERED: 1206.831787
+   LOWEST S-VELOCITY ENCOUNTERED:  307.113190
+   HIGHEST DENSITY ENCOUNTERED:    1800.000000
+   LOWEST  DENSITY ENCOUNTERED:    1700.000000
+   SKIP OF SEISMOGRAMS IN TIME (LOOP COUNTER):     20
+   ABC CONDITION, PML=1 OR CERJAN=0:       0
+   FD SCHEME, VISCO=1 OR ELASTIC=0:        1
+   Q, FAC,Q0,EX,FP:  1.000000, 150.000000, 0.600000, 0.500000
+   20 :   -4.765808e-11   4.182098e-11   2.644118e-11
+   40 :    9.461845e-07  -3.580994e-06   1.263729e-05
+   60 :    1.063490e-05  -4.698996e-04   1.164289e-03
+   80 :   -2.310131e-03  -2.625566e-03   5.300559e-03
+   100 :   -9.565352e-03  -1.003452e-02   1.873909e-02
+   120 :   -3.383595e-02  -3.024311e-02   5.216454e-02
+   140 :   -9.331797e-02  -7.074796e-02   1.110601e-01
+   160 :   -1.989845e-01  -4.708065e-02   7.033654e-03
+   180 :    3.427376e-02  -6.913421e-03   8.890347e-03
+   ```
 
 ======================
 Source file processing
