@@ -310,41 +310,37 @@ files.  The default value for both parameter is 1.
 file writing is performed.
 Output file(s) is(are) accessed every ```NTISKP*WRITE_STEP``` timesteps or ```NTISKP2*WRITE_STEP2``` timesteps, depending on ```IFAULT```.
 
-======
-Output
-======
+## Output
+* ```output_sfc/```: wave propagation mode surface velocity output
+* ```output_vlm/```: wave propagation mode volume velocity output
+* ```output_ckp/```: check points output
 
-output_sfc/  wave propagation mode surface velocity output
-output_vlm/  wave propagation mode volume velocity output
-output_ckp/  check points output
+For example, ```TMAX```=300, ```DT```=0.005, ```NTISKP```=5, ```NBGX```=1, ```NEGX```=2800, ```NSKPX```=1,
+```NBGY```=1, ```NEGY```=2800, ```NSKPY```=1, ```NBGZ```=1, ```NEGZ```=1, ```NSKPZ```=1, ```WRITE_STEP```=1000.
 
-For example, TMAX=300, DT=0.005, NTISKP=5, NBGX=1, NEGX=2800, NSKPX=1,
-NBGY=1, NEGY=2800, NSKPY=1, NBGZ=1, NEGZ=1, NSKPZ=1,WRITE_STEP=1000.
+| setting                         | result                                            |
+|:--------------------------------|:--------------------------------------------------|
+|```TMAX/DT=60000```              | the output contains 60000 time steps              |
+|```NTISKP=5```                   | Only output time_step=5,10,15,...,60000           |
+|```NBG[X-Z],NEG[X-Z],NSKP[X-Z]```| Output volume: 2800x2800x1. Only output surface.  |
+|```WRITE_STEP```                 | Write a file every 1000 time steps                |
 
-TMAX/DT=60000            the output contains 60000 time steps
-NTISKP=5                 Only output time_step=5,10,15,...,60000
-NBG[W],NEG[W],NSKP[W]    Output volume: 2800x2800x1. Only output surface.
-([W] represents X,Y,Z)
-WRITE_STEP               Write a file every 1000 time steps
-
-So for output_sfc, the output files will be:
-S[W]96PS0005000 S[W]96PS0010000 S[W]96PS0015000 ... S[W]96PS0060000
-([W] represents X,Y,Z)
+So for ```output_sfc```, the output files will be:
+```
+S[X-Z]96PS0005000 S[X-Z]96PS0010000 S[X-Z]96PS0015000 ... S[X-Z]96PS0060000
+```
 
 Each file has
-floatsize*nx*ny*write_step=4*2800*2800*1000=31360000000 bytes.
+```floatsize*nx*ny*write_step=4*2800*2800*1000=31360000000``` bytes.
 
-Current awp-odc-os-v1.0 code support Fast-X output format.
+The current version of awp-odc-os supports fast-X as output format (fast-X format : efficient for visualization operation):
+```
+|          Time Step 1          |Time Step 2| ... |Time Step n|
+|(1,1,1)|(2,1,1)|...|(nx,ny,nz) |    ...    | ... |    ...    |
+```
 
-    Fast-X Format : efficient for visualization operation
-    |          Time Step 1          |Time Step 2| ... |Time Step n|
-    |(1,1,1)|(2,1,1)|...|(nx,ny,nz) |    ...    | ... |    ...    |
-
-============================
-Lustre file system specifics
-============================
-
+## Lustre file system specifics
 The Lustre file system provides a means of parallelizing sequential I/O operations,
 called file striping. File striping distributes reading and writing operations
-across multiple Object Storage Targets (OSTs). In AWP-ODC, multiple OSTs can be
+across multiple Object Storage Targets (OSTs). In awp-odc-os, multiple OSTs can be
 utilized for file checkpointing and mesh reading.
