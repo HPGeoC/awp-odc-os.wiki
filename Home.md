@@ -243,44 +243,32 @@ IFAULT   NBG[W]  NED[W]   NSKP[W]  NBG[W]2   NED[W]2   NSKP[W]2
 ------------------------------------------------------------------------------
 ```
 
-====================
-Mesh file processing
-====================
+## Mesh file processing
+  * The parameter ```MEDIARESTART``` controls how the mesh file is read in.  Currently,
+    the user has 3 options to choose from:
 
-The parameter MEDIARESTART controls how the mesh file is read in.  Currently,
-the user has 3 options to choose from
+    | ```MEDIARESTART``` | description             | uses                                   |
+    |:-------------------|:------------------------|:---------------------------------------|
+    | 0                  | create homogeneous mesh | fast initialization, small scale tests |
+    | 1                  | serial read of 1 file   | small scale tests                      |
+    | 2                  | MPI-IO to read 1 file   | large scale run, **recommended**       |
 
---------------------------------------------------------------------------------
-MEDIARESTART   DESCRIPTION                USES
---------------------------------------------------------------------------------
-0              create homogeneous mesh    fast initialization, small scale tests
---------------------------------------------------------------------------------
-1              serial read of 1 file      small scale tests
---------------------------------------------------------------------------------
-2              MPI-IO to read 1 file      large scale run, RECOMMENDED
---------------------------------------------------------------------------------
+  * ```NVAR``` specifies the number of variables for each grid point in a mesh file
+    There are three different cases:
 
-NVAR specifies the number of variables for each grid point in a mesh file
-There are three different cases.
-
----------------------------------------------------------------
-NVAR_VALUE    ACT_NVAR    VARIABLES
----------------------------------------------------------------
-3             3           [vp,vs,dd]  RECOMMENDED
----------------------------------------------------------------
-5             5           [vp,vs,dd,pq,sq]
----------------------------------------------------------------
-8             5           [x,y,z,vp,vs,dd,pq,sq]
----------------------------------------------------------------
+    | ```NVAR_VALUE``` | ```ACT_NVAR``` | variables                  |
+    |:-----------------|:---------------|----------------------------|
+    | 3                | 3              | [vp,vs,dd] **recommended** |
+    | 5                | 5              | [vp,vs,dd,pq,sq]           |
+    | 8                | 5              | [x,y,z,vp,vs,dd,pq,sq]     |
 
 Memory limitations for large-scale simulations necessitate partitioning in
-the x direction when MEDIARESTART = 2. The following constraints must
+the x direction when ```MEDIARESTART``` = 2. The following constraints must
 be placed on the partioning:
-
-    1. real(nx*ny*(nvar+act_nvar)*4)/real(PARTDEG) < MEMORY SIZE
-    2. npy should be divisible by partdeg and npx*npy*npz >= nz*PARTDEG
-    3. npy and ny >= PARTDEG
-    4. npx*npy*npz > nz*PARTDEG
+  1. ```real(nx*ny*(nvar+act_nvar)*4)/real(PARTDEG) < MEMORY SIZE```
+  2. ```npy``` should be divisible by ```partdeg``` and ```npx*npy*npz >= nz*PARTDEG```
+  3. ```npy and ny >= PARTDEG```
+  4. ```npx*npy*npz > nz*PARTDEG```
 
 
 ============
