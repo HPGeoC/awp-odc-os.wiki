@@ -271,58 +271,44 @@ be placed on the partioning:
   4. ```npx*npy*npz > nz*PARTDEG```
 
 
-============
-I/O behavior
-============
-
-IO_OPT enables or disables data output.
+## I/O behavior
+```IO_OPT``` enables or disables data output.
 The user has complete control of how much simulation data should
 be stored, how much of the computational domain should be sampled,
 and how often this stored data is written to file.
 
-NTISKP (NTISKP2) specify how many timesteps to skip when recording
+```NTISKP``` (```NTISKP2```) specify how many timesteps to skip when recording
 simulation data.  The default value for both parameter is 1
 
----------------------------------------------------------------
-PARAMETER    USE
----------------------------------------------------------------
-NTISKP       wave propagation mode surface velocity output
----------------------------------------------------------------
-NTISKP2      wave propagation mode volume velocity output
----------------------------------------------------------------
+| parameter   | use                                           |
+|:------------|:----------------------------------------------|
+|```NTISKP``` | wave propagation mode surface velocity output |
+|```NTISKP2```| wave propagation mode volume velocity output  |
 
-For example, if NTISKP = 5, relevant data is recorded every 5 timesteps
+For example, if ```NTISKP``` = 5, relevant data is recorded every 5 timesteps
 and stored in temporary buffers.
 
-READ_STEP, READ_STEP_GPU determines how often buffered data is written to CPU (READ_STEP)
-and GPU (READ_STEP_GPU). The default READ_STEP=READ_STEP_GPU.
+```READ_STEP```, ```READ_STEP_GPU``` determines how often buffered data is written to CPU (```READ_STEP```)
+and GPU (```READ_STEP_GPU```). The default ```READ_STEP```=```READ_STEP_GPU```.
 
-------------------------------------------------------------------------------
-PARAMETER      USE
-------------------------------------------------------------------------------
-READ_STEP      source input read from file system to cpu, # of steps
-------------------------------------------------------------------------------
-READ_STEP_GPU  source input read from CPU to GPU, # of steps
-               READ_STEP_GPU <= READ_STEP
-               CPU reads larger chunks and sends to GPU at every READ_STEP_GPU
-               (when IFAULT=2, READ_STEP must be divisible by READ_STEP_GPU)
+| parameter         | use                                                   |
+|:------------------|:------------------------------------------------------|
+| ```READ_STEP```   | source input read from file system to cpu, # of steps |
+|```READ_STEP_GPU```|  source input read from CPU to GPU, # of steps<br/> ```READ_STEP_GPU``` <= ```READ_STEP```<br/> CPU reads larger chunks and sends to GPU at every ```READ_STEP_GPU``` (when ```IFAULT```=2, ```READ_STEP``` must be divisible by ```READ_STEP_GPU```) |
 ------------------------------------------------------------------------------
 
-WRITE_STEP (WRITE_STEP2) determines how often buffered data is written to output
+```WRITE_STEP``` (```WRITE_STEP2```) determines how often buffered data is written to output
 files.  The default value for both parameter is 1.
 
----------------------------------------------------------------
-PARAMETER    USE
----------------------------------------------------------------
-WRITE_STEP   wave propagation mode surface velocity output
----------------------------------------------------------------
-WRITE_STEP2  wave propagation mode volume velocity output
----------------------------------------------------------------
 
-NTISKP (NTISKP2) and WRITE_STEP (WRITE_STEP2) together determine how often
-file writing is performed. Output file(s) is(are) accessed every
-NTISKP*WRITE_STEP timesteps or NTISKP2*WRITE_STEP2 timesteps, depending
-on IFAULT.
+| parameter         | use                                           |
+|:------------------|:----------------------------------------------|
+|```WRITE_STEP```   | wave propagation mode surface velocity output |
+|```WRITE_STEP2```  | wave propagation mode volume velocity output  |
+
+```NTISKP``` (```NTISKP2```) and ```WRITE_STEP``` (```WRITE_STEP2```) together determine how often
+file writing is performed.
+Output file(s) is(are) accessed every ```NTISKP*WRITE_STEP``` timesteps or ```NTISKP2*WRITE_STEP2``` timesteps, depending on ```IFAULT```.
 
 ======
 Output
