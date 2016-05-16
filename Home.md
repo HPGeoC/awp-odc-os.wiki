@@ -206,44 +206,33 @@ To install awp-odc-os, perform the following steps:
    180 :    3.427376e-02  -6.913421e-03   8.890347e-03
    ```
 
-======================
-Source file processing
-======================
-
-The parameter IFAULT controls how source files are
+## Source file processing
+The parameter ```IFAULT``` controls how source files are
 read into awp-odc-os, the type of simulation to run, and what data to output.
+Here is a table describing ```IFAULT``` options:
 
-Below is a table describing IFAULT options.
+| ```IFAULT``` | source read                    | simulation type                     | output                        |
+|--------------|:-------------------------------|:------------------------------------|-------------------------------|
+| 0            | serial read of 1 file (ascii)  | wave propagation, small scale tests | wave velocity (surface/volume) |
+| 1            | serial read of 1 file (binary) | wave propagation, small scale tests | wave velocity (surface/volume)
+| 2            | MPI-IO to read 1 file (binary) | wave propagation, large scale       | wave velocity (surface/volume)
 
------------------------------------------------------------------------------
-IFAULT    SOURCE READ         SIMULATION TYPE        OUTPUT
------------------------------------------------------------------------------
-0         serial read of      wave propagation,      wave velocity
-          1 file (ascii)      small scale tests      (surface/volume)
------------------------------------------------------------------------------
-1         serial read of      wave propagation,      wave velocity
-          1 file (binary)     small scale tests      (surface/volume)
------------------------------------------------------------------------------
-2         MPI-IO to read of   wave propagation,      wave velocity
-          1 file (binary)     large scale            (surface/volume)
------------------------------------------------------------------------------
-
-For IFAULT = 0,1,2 the user can select to write only surface velocity or both
-surface and volume velocity. If the parameter ISFCVLM = 0, only surface velocity
-is written. When ISFCVLM = 1, both volume and surface velocity are written.
+For ```IFAULT``` = 0,1,2 the user can select to write only surface velocity or both
+surface and volume velocity. If the parameter ```ISFCVLM``` = 0, only surface velocity
+is written. When ```ISFCVLM``` = 1, both volume and surface velocity are written.
 Surfaces and volumes of interest can also be specified by the user.
 Each direction (X,Y,Z) has 6 parameters that determine the observation resolution
-and observation size for surface and volume. Letting [W] represent the X, Y,
+and observation size for surface and volume. Letting ```[W]``` represent the X, Y,
 or Z direction, the following table shows the decimation parameters associated
-with each value of IFAULT.
+with each value of ```IFAULT```.
 
-Source file locations in the cases IFAULT=0,1 are specified in the run scripts.
+Source file locations in the cases ```IFAULT```=0,1 are specified in the run scripts.
 The line
-
-    '--INSRC input/source'
-
-specifies that the text based source file should be read from the /input directory.
-
+```
+--INSRC input/source
+```
+specifies that the text based source file should be read from the ```input/``` directory.
+```
 ------------------------------------------------------------------------------
 IFAULT   NBG[W]  NED[W]   NSKP[W]  NBG[W]2   NED[W]2   NSKP[W]2
 ------------------------------------------------------------------------------
@@ -252,6 +241,7 @@ IFAULT   NBG[W]  NED[W]   NSKP[W]  NBG[W]2   NED[W]2   NSKP[W]2
 2        x       x        x        x         x         x
          SURFACE DECIMATION          VOLUME DECIMATION
 ------------------------------------------------------------------------------
+```
 
 ====================
 Mesh file processing
