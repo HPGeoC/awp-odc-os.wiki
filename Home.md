@@ -18,4 +18,4 @@ Tags are snapshots (git annotated tags) of the **release** branches [master](../
 ## This Wiki
 This wiki is the developer wiki of awp-odc-os and therefore in sync with the [develop](../tree/develop)-branch. Side effects:
  * User documentation of [develop](../tree/develop) goes to [doc.md](../tree/gh-pages-develop/doc.md) and not in here.
- * Before merging [develop](../tree/develop) back to [master](../tree/master) update the [submodule](../tree/develop/submodules/wiki) of this wiki with the latest version.
+ * Before merging [develop](../tree/develop) back to [master](../tree/master) update the wiki-submodule of this wiki in [submodules](../tree/develop/submodules) to the latest version.
